@@ -3,12 +3,8 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Check, Copy, LogOut, Sparkles } from 'lucide-react'
-import {
-  loadDemoDataAction,
-  updateCoupleAction,
-  updateProfileAction,
-} from '@/app/actions/couple'
+import { Check, Copy, LogOut } from 'lucide-react'
+import { updateCoupleAction, updateProfileAction } from '@/app/actions/couple'
 import { authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -233,25 +229,6 @@ export function InviteCard({
           : `Peça para ${partnerB} criar uma conta em Entre Nós e escolher “Tenho um código” na primeira tela, informando este código.`}
       </p>
     </div>
-  )
-}
-
-export function DemoDataButton() {
-  const [pending, startTransition] = useTransition()
-
-  function load() {
-    startTransition(async () => {
-      const res = await loadDemoDataAction()
-      if (res.ok) toast.success(res.message ?? 'Exemplos carregados.')
-      else toast.error(res.error ?? 'Não foi possível carregar os exemplos.')
-    })
-  }
-
-  return (
-    <Button variant="outline" className="w-fit rounded-xl" onClick={load} disabled={pending}>
-      {pending ? <Spinner data-icon="inline-start" /> : <Sparkles data-icon="inline-start" aria-hidden="true" />}
-      Carregar dados de exemplo
-    </Button>
   )
 }
 

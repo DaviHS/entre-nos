@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { HeartHandshake, KeyRound, Sparkles } from 'lucide-react'
+import { HeartHandshake, KeyRound } from 'lucide-react'
 import { createCoupleAction, joinCoupleAction } from '@/app/actions/couple'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,7 +17,6 @@ export function OnboardingFlow({ userName }: { userName: string }) {
   const [tab, setTab] = useState('criar')
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
-  const [demo, setDemo] = useState(true)
 
   function afterSuccess() {
     router.replace('/inicio')
@@ -79,10 +78,9 @@ export function OnboardingFlow({ userName }: { userName: string }) {
                     <Input
                       id="partnerA"
                       name="partnerA"
-                      defaultValue={demo ? 'Davi' : userName}
-                      disabled={demo}
+                      defaultValue={userName}
                       required
-                      className="h-11 rounded-xl bg-card px-3 disabled:opacity-70"
+                      className="h-11 rounded-xl bg-card px-3"
                     />
                   </Field>
                   <Field>
@@ -90,11 +88,9 @@ export function OnboardingFlow({ userName }: { userName: string }) {
                     <Input
                       id="partnerB"
                       name="partnerB"
-                      defaultValue={demo ? 'Glenda' : ''}
-                      disabled={demo}
                       required
                       placeholder="Nome de quem você ama"
-                      className="h-11 rounded-xl bg-card px-3 disabled:opacity-70"
+                      className="h-11 rounded-xl bg-card px-3"
                     />
                   </Field>
                 </div>
@@ -105,10 +101,8 @@ export function OnboardingFlow({ userName }: { userName: string }) {
                       id="startDate"
                       name="startDate"
                       type="date"
-                      defaultValue={demo ? '2023-05-20' : ''}
-                      disabled={demo}
                       required
-                      className="h-11 rounded-xl bg-card px-3 disabled:opacity-70"
+                      className="h-11 rounded-xl bg-card px-3"
                     />
                   </Field>
                   <Field>
@@ -117,36 +111,11 @@ export function OnboardingFlow({ userName }: { userName: string }) {
                       id="weddingDate"
                       name="weddingDate"
                       type="date"
-                      disabled={demo}
-                      className="h-11 rounded-xl bg-card px-3 disabled:opacity-70"
+                      className="h-11 rounded-xl bg-card px-3"
                     />
                   </Field>
                 </div>
               </FieldGroup>
-
-              <label
-                htmlFor="demo"
-                className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-secondary/60 p-4"
-              >
-                <input
-                  id="demo"
-                  name="demo"
-                  type="checkbox"
-                  checked={demo}
-                  onChange={(e) => setDemo(e.target.checked)}
-                  className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
-                />
-                <span className="flex flex-col gap-1">
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    <Sparkles className="size-4 text-primary" aria-hidden="true" />
-                    Explorar com o exemplo Davi e Glenda
-                  </span>
-                  <span className="text-sm leading-relaxed text-muted-foreground">
-                    Preenche o espaço com lançamentos, caixinhas, agenda, memórias e preparativos de
-                    casamento para vocês verem tudo funcionando. Vocês podem apagar depois.
-                  </span>
-                </span>
-              </label>
 
               {error && (
                 <Alert variant="destructive">

@@ -2,26 +2,14 @@
 
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { coupleMembers, couples, transactions } from '@/lib/db/schema'
-import { generateInviteCode, seedCoupleDefaults, seedDemoData } from '@/lib/seed'
+import { coupleMembers, couples } from '@/lib/db/schema'
+import { generateInviteCode, seedCoupleDefaults } from '@/lib/seed'
 import { requireCoupleAction, getAuthSession } from '@/lib/session'
 import { fail, field, money, ok, optional, type ActionResult } from '@/lib/types'
-
-const DEMO = {
-  partnerA: 'Davi',
-  partnerB: 'Glenda',
-  startDate: '2023-05-20',
-  name: 'Nosso espaço',
-}
-
-function nextWeddingDate() {
-  // Sempre um 14 de novembro do próximo ano — data redonda e crível para o exemplo.
-  return `${new Date().getFullYear() + 1}-11-14`
-}
 
 const ISODate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use uma data válida.')
 
@@ -36,7 +24,6 @@ export async function createCoupleAction(prev: unknown, formData: FormData): Pro
     .limit(1)
   if (existing[0]) return ok('Você já tem um espaço.')
 
-  const withDemo = field(formData, 'demo') === 'on'
   const parsed = z
     .object({
       partnerA: z.string().min(1, 'Informe o nome de um dos parceiros.').max(60),
@@ -45,10 +32,10 @@ export async function createCoupleAction(prev: unknown, formData: FormData): Pro
       weddingDate: ISODate.nullable(),
     })
     .safeParse({
-      partnerA: withDemo ? DEMO.partnerA : field(formData, 'partnerA') || session.user.name,
-      partnerB: withDemo ? DEMO.partnerB : field(formData, 'partnerB'),
-      startDate: withDemo ? DEMO.startDate : field(formData, 'startDate'),
-      weddingDate: withDemo ? nextWeddingDate() : optional(formData, 'weddingDate'),
+      partnerA: field(formData, 'partnerA') || session.user.name,
+      partnerB: field(formData, 'partnerB'),
+      startDate: field(formData, 'startDate'),
+      weddingDate: optional(formData, 'weddingDate'),
     })
 
   if (!parsed.success) {
@@ -60,13 +47,11 @@ export async function createCoupleAction(prev: unknown, formData: FormData): Pro
     const [couple] = await tx
       .insert(couples)
       .values({
-        name: withDemo ? DEMO.name : 'Nosso espaço',
+        name: 'Nosso espaço',
         partnerA: data.partnerA,
         partnerB: data.partnerB,
         startDate: data.startDate,
         weddingDate: data.weddingDate,
-        weddingBudget: withDemo ? 45000 : null,
-        coverPath: withDemo ? '/seed/capa.jpg' : null,
         inviteCode: generateInviteCode(),
       })
       .returning()
@@ -79,13 +64,10 @@ export async function createCoupleAction(prev: unknown, formData: FormData): Pro
     })
 
     await seedCoupleDefaults(couple.id, couple, tx)
-    if (withDemo) {
-      await seedDemoData(couple.id, tx)
-    }
   })
 
   revalidatePath('/', 'layout')
-  return ok(withDemo ? 'Espaço criado com dados de exemplo.' : 'Espaço criado com sucesso.')
+  return ok('Espaço criado com sucesso.')
 }
 
 export async function joinCoupleAction(prev: unknown, formData: FormData): Promise<ActionResult> {
@@ -147,20 +129,6 @@ export async function updateCoupleAction(prev: unknown, formData: FormData): Pro
   await db.update(couples).set(parsed.data).where(eq(couples.id, couple.id))
   revalidatePath('/', 'layout')
   return ok('Informações do casal atualizadas.')
-}
-
-export async function loadDemoDataAction(): Promise<ActionResult> {
-  const { couple } = await requireCoupleAction()
-  const existing = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(transactions)
-    .where(eq(transactions.coupleId, couple.id))
-  if ((existing[0]?.count ?? 0) > 0) {
-    return fail('Você já tem lançamentos cadastrados, então não vamos misturar exemplos.')
-  }
-  await seedDemoData(couple.id)
-  revalidatePath('/', 'layout')
-  return ok('Exemplos carregados no espaço de vocês.')
 }
 
 export async function updateProfileAction(prev: unknown, formData: FormData): Promise<ActionResult> {
