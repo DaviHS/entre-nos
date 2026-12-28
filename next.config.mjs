@@ -8,6 +8,8 @@ const securityHeaders = [
     key: 'Content-Security-Policy-Report-Only',
     value: [
       "default-src 'self'",
+      "worker-src 'self'",
+      "manifest-src 'self'",
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob: https:",
       "style-src 'self' 'unsafe-inline'",
@@ -26,7 +28,16 @@ const nextConfig = {
     unoptimized: true,
   },
   async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders }]
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+      { source: '/(.*)', headers: securityHeaders },
+    ]
   },
 }
 
