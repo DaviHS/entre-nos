@@ -22,6 +22,7 @@ import {
 import { authClient } from '@/lib/auth-client'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { InstallBanner } from '@/components/pwa-install'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 
@@ -198,6 +199,7 @@ export function AppShell({ user, couple, children }: ShellProps) {
 
       <div className="lg:pl-[268px]">
         <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 lg:px-10 lg:pt-10">
+          <InstallBanner />
           {children}
         </main>
       </div>

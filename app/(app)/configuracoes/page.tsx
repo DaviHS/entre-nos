@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { coupleMembers } from '@/lib/db/schema'
 import { requireCouple } from '@/lib/session'
 import { PageHeader } from '@/components/page-header'
+import { InstallCard } from '@/components/pwa-install'
 import { CoupleForm, InviteCard, ProfileForm, SignOutButton } from '@/components/settings/settings-forms'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -100,6 +101,8 @@ export default async function SettingsPage() {
           />
         </CardContent>
       </Card>
+
+      <InstallCard />
 
       <Card className="rounded-3xl border-border/80">
         <CardHeader>

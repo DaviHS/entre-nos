@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans, Fraunces } from 'next/font/google'
+import { PwaInstallProvider } from '@/components/pwa-install'
 import { PwaRegister } from '@/components/pwa-register'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -66,7 +67,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${dmSans.variable} ${fraunces.variable} bg-background`}>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-        <TooltipProvider>{children}</TooltipProvider>
+        <TooltipProvider>
+          <PwaInstallProvider>{children}</PwaInstallProvider>
+        </TooltipProvider>
         <Toaster theme="light" position="top-center" />
         <PwaRegister />
         {process.env.NODE_ENV === 'production' && <Analytics />}
